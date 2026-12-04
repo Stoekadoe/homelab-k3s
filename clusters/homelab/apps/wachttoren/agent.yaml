@@ -1,0 +1,57 @@
+# Wachttoren node agent: one small pod per node that reports waiting Ubuntu updates.
+# READ-ONLY: it mounts two host folders read-only and only reads them —
+#   /var/lib/update-notifier  → updates-available ("12 updates, 5 security"), written by Ubuntu's apt hooks
+#   /boot                     → only the file NAMES of installed kernels (newer than running = reboot needed)
+# No service-account token, no root, no write access, cannot install, upgrade or reboot anything.
+# Wachttoren (deployment.yaml) finds these pods by label and asks GET http://<pod-ip>:8081/updates.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: wachttoren-agent
+  labels: { app: wachttoren-agent }
+spec:
+  selector:
+    matchLabels: { app: wachttoren-agent }
+  template:
+    metadata:
+      labels: { app: wachttoren-agent }
+    spec:
+      automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
+      tolerations:
+        - operator: Exists          # run on every node, also a tainted control plane
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: agent
+          # Same image as Wachttoren; the pipeline of stoekadoe/wachttoren updates this tag too.
+          image: ghcr.io/stoekadoe/wachttoren:main
+          command: ["node", "agent.js"]
+          env:
+            - name: NODE_NAME
+              valueFrom: { fieldRef: { fieldPath: spec.nodeName } }
+          ports:
+            - containerPort: 8081
+              name: http
+          volumeMounts:
+            - { name: update-notifier, mountPath: /host/update-notifier, readOnly: true }
+            - { name: boot, mountPath: /host/boot, readOnly: true }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 5m, memory: 24Mi }
+            limits: { memory: 64Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 30
+      volumes:
+        - name: update-notifier
+          hostPath: { path: /var/lib/update-notifier, type: Directory }
+        - name: boot
+          hostPath: { path: /boot, type: Directory }

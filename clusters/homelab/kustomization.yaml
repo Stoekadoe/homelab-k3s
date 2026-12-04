@@ -5,3 +5,4 @@ resources:
   - apps/kring
   - apps/mesh
   - apps/shelf
+  - apps/wachttoren

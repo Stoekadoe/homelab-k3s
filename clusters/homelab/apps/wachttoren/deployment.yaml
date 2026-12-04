@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wachttoren
+  labels: { app: wachttoren }
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate          # RWO volume: stop the old pod first
+  selector:
+    matchLabels: { app: wachttoren }
+  template:
+    metadata:
+      labels: { app: wachttoren }
+    spec:
+      serviceAccountName: wachttoren
+      automountServiceAccountToken: true   # needed: this app reads the Kubernetes API (read-only, see rbac.yaml)
+      imagePullSecrets:
+        - name: ghcr-pull
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: wachttoren
+          # The tag below is updated by the pipeline of stoekadoe/wachttoren.
+          image: ghcr.io/stoekadoe/wachttoren:main
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - { name: DATA_DIR, value: /data }
+            - { name: INTERVAL, value: "60" }
+            # Volumes shown with a shield and treated strictly (never backed up = red).
+            - { name: PROTECTED_PVCS, value: "kring-data,mesh-data,shelf-data,notes-pvc" }
+          volumeMounts:
+            - { name: data, mountPath: /data }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+            limits: { memory: 160Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 30
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: wachttoren-data

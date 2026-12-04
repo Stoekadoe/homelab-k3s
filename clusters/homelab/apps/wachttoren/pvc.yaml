@@ -1,0 +1,14 @@
+# Wachttoren's own history (uptime per day, state changes). Small; losing it only loses history.
+# Still: never delete, recreate or resize — see wachttoren-suite/CLAUDE.md.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wachttoren-data
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 1Gi
