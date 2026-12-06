@@ -29,7 +29,7 @@ spec:
       containers:
         - name: agent
           # Same image as Wachttoren; the pipeline of stoekadoe/wachttoren updates this tag too.
-          image: ghcr.io/stoekadoe/wachttoren:sha-ca60590
+          image: ghcr.io/stoekadoe/wachttoren:sha-9bb8e71
           command: ["node", "agent.js"]
           env:
             - { name: PORT, value: "8081" }

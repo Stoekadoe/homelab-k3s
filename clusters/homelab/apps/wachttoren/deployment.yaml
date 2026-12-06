@@ -26,7 +26,7 @@ spec:
       containers:
         - name: wachttoren
           # The tag below is updated by the pipeline of stoekadoe/wachttoren.
-          image: ghcr.io/stoekadoe/wachttoren:sha-ca60590
+          image: ghcr.io/stoekadoe/wachttoren:sha-9bb8e71
           ports:
             - containerPort: 8080
               name: http
