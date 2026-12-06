@@ -23,7 +23,7 @@ spec:
         - name: market-glances
           # Step 1 (adoption): stays :latest, identical to what runs now → no restart.
           # From the first build of stoekadoe/market-glances, CI replaces this with sha-xxxxxxx.
-          image: ghcr.io/stoekadoe/market-glances:latest
+          image: ghcr.io/stoekadoe/market-glances:sha-d458975
           imagePullPolicy: Always
           ports:
             - containerPort: 80
