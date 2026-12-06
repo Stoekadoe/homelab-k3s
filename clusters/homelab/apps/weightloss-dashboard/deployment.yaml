@@ -1,0 +1,42 @@
+# Generated 2026-12-06 from the LIVE object on lab1 (_migration/live/athlete.yaml), cleaned of server fields.
+# prune: disabled = if this is ever removed from Git, Flux leaves it running instead of deleting it.
+# Image stays as it runs now for the adoption step; CI of stoekadoe/weightloss-dashboard replaces it with sha-xxxxxxx.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: weightloss-dashboard
+  namespace: athlete
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: weightloss-dashboard
+  template:
+    metadata:
+      labels:
+        app: weightloss-dashboard
+    spec:
+      imagePullSecrets:
+      - name: ghcr-secret
+      nodeSelector:
+        kubernetes.io/hostname: lab1
+      containers:
+      - name: dashboard
+        image: ghcr.io/stoekadoe/weightloss-dashboard:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+        env:
+        - name: DATA_FILE
+          value: /data/weights.json
+        volumeMounts:
+        - mountPath: /data
+          name: weightloss-data
+      volumes:
+      - name: weightloss-data
+        persistentVolumeClaim:
+          claimName: weightloss-pvc

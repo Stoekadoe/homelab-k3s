@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Shared namespace "athlete": deliberately NO namespace.yaml and NO pvc.yaml here
+# (Flux must never own the namespace; volumes stay out of Flux — decision 2026-12-06).
+namespace: athlete
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml

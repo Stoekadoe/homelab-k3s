@@ -1,0 +1,44 @@
+# Generated 2026-12-06 from the LIVE object on lab1 (_migration/live/athlete.yaml), cleaned of server fields.
+# prune: disabled = if this is ever removed from Git, Flux leaves it running instead of deleting it.
+# Image stays as it runs now for the adoption step; CI of stoekadoe/capture-app replaces it with sha-xxxxxxx.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: capture-app
+  namespace: athlete
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: capture-app
+  template:
+    metadata:
+      labels:
+        app: capture-app
+    spec:
+      imagePullSecrets:
+      - name: ghcr-secret
+      containers:
+      - name: capture
+        image: ghcr.io/stoekadoe/capture-app:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 3000
+        env:
+        - name: DATA_FILE
+          value: /data/items.json
+        - name: TODO_API
+          value: http://todo-app:3000
+        - name: NOTES_API
+          value: http://notes-app:3000
+        volumeMounts:
+        - mountPath: /data
+          name: capture-data
+      volumes:
+      - name: capture-data
+        persistentVolumeClaim:
+          claimName: capture-pvc

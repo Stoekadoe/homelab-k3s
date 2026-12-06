@@ -7,3 +7,6 @@ resources:
   - apps/shelf
   - apps/wachttoren
   - apps/market-glances
+  - apps/weightloss-dashboard
+  - apps/todo-app
+  - apps/capture-app

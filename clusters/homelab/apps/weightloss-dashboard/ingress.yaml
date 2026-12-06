@@ -1,0 +1,28 @@
+# Generated 2026-12-06 from the LIVE object on lab1 (_migration/live/athlete.yaml), cleaned of server fields.
+# prune: disabled = if this is ever removed from Git, Flux leaves it running instead of deleting it.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: weightloss-dashboard
+  namespace: athlete
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: auth-forward-auth@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: weight.idefx.nl
+    http:
+      paths:
+      - backend:
+          service:
+            name: weightloss-dashboard
+            port:
+              number: 3000
+        path: /
+        pathType: Prefix
+  tls:
+  - hosts:
+    - weight.idefx.nl
+    secretName: weight-idefx-nl-tls
