@@ -6,3 +6,4 @@ resources:
   - apps/mesh
   - apps/shelf
   - apps/wachttoren
+  - apps/market-glances

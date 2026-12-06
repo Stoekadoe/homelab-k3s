@@ -1,0 +1,28 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: market-glances
+  namespace: athlete
+  annotations:
+    # Taken over from a manual deploy: if this app is ever removed from Git, Flux leaves it running
+    # instead of deleting it. Remove the app with kubectl on purpose, not by accident.
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    traefik.ingress.kubernetes.io/router.middlewares: auth-forward-auth@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - glances.idefx.nl
+      secretName: glances-idefx-nl-tls
+  rules:
+    - host: glances.idefx.nl
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: market-glances
+                port:
+                  number: 80
