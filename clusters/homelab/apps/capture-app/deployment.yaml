@@ -24,7 +24,7 @@ spec:
       - name: ghcr-secret
       containers:
       - name: capture
-        image: ghcr.io/stoekadoe/capture-app:latest
+        image: ghcr.io/stoekadoe/capture-app:sha-34eb45b
         imagePullPolicy: Always
         ports:
         - containerPort: 3000
