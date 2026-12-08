@@ -24,7 +24,7 @@ spec:
       - name: ghcr-secret
       containers:
       - name: todo
-        image: ghcr.io/stoekadoe/todo-app:sha-6251960
+        image: ghcr.io/stoekadoe/todo-app:sha-4508558
         imagePullPolicy: Always
         ports:
         - containerPort: 3000
